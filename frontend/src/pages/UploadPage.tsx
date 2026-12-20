@@ -613,7 +613,6 @@ export default function UploadPage() {
           <div className="clay-choice-group">
             <button
               type="button"
-              role="segmented-control-option"
               aria-pressed={mode === 'upload'}
               className={cn(
                 'clay-choice-tile',
@@ -642,7 +641,6 @@ export default function UploadPage() {
             </button>
             <button
               type="button"
-              role="segmented-control-option"
               aria-pressed={mode === 'record'}
               className={cn(
                 'clay-choice-tile',
@@ -688,7 +686,6 @@ export default function UploadPage() {
                     inputRef.current?.click()
                   }
                 }}
-                aria-label="Drop a video or tap to browse"
               >
                 {!file && (
                   <>

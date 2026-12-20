@@ -1,65 +1,89 @@
-/* Chopframe design tokens — Claymorphism visual language, second pass.
-   Mobile-first (360–430px), accessibility for older users.
-   Sage page background #DCE8D2 so cream cards #FBF9F3 float.
-   Primary green #2E9E5B / pressed #25834A. Warm accent #FFB86B.
-   No hard borders — depth comes from tinted clay shadows only. */
+/* Chopframe design tokens — warm Claymorphism for older users.
+   Background #FFF4E8, cream surfaces #FFFAF5, primary #BF461C.
+   Depth comes from soft warm shadows plus visible boundaries.
+   Motion stays short, linear in intent, and reduced-motion aware. */
 :root {
   /* ---------- Palette ---------- */
-  --color-bg: #DCE8D2;              /* sage page background */
-  --color-surface: #FBF9F3;         /* cream card surface */
-  --color-forest: #2E9E5B;          /* primary green */
-  --color-forest-pressed: #25834A;  /* primary green pressed */
-  --color-sage: #8FAB8A;            /* sage secondary */
-  --color-accent: #FFB86B;          /* warm accent: timer, record dot */
-  --color-ink: #1B2B22;             /* headings */
-  --color-body: #3F5247;            /* body text (never lighter) */
-  --color-muted: #6B7A71;           /* helper text */
-  --color-terracotta: #C96A4A;      /* caution / error */
-  --color-terracotta-bg: #FBECE6;
-  --color-success: #2E9E5B;
-  --color-error: #C96A4A;
+  --color-bg: #FFF4E8;
+  --color-surface: #FFFAF5;
+  --color-primary: #BF461C;
+  --color-primary-hover: #A63B16;
+  --color-primary-soft: #F7E4DB;
+  --color-orange: #FF9064;
+  --color-mint: #C5E7D3;
+  --color-lavender: #E3D8F2;
+  --color-peach: #FFD6BE;
+  --color-text: #30231E;
+  --color-secondary: #55443C;
+  --color-success: #246B40;
+  --color-error: #B42318;
+  --color-focus: #175CD3;
   --color-white: #ffffff;
+
+  /* Compatibility aliases for existing class names. */
+  --color-forest: var(--color-primary);
+  --color-forest-hover: var(--color-primary-hover);
+  --color-forest-pressed: var(--color-primary-hover);
+  --color-sage: var(--color-mint);
+  --color-sage-bg: var(--color-bg);
+  --color-card: var(--color-surface);
+  --color-accent: var(--color-orange);
+  --color-ink: var(--color-text);
+  --color-body: var(--color-secondary);
+  --color-muted: var(--color-secondary);
+  --color-terracotta: var(--color-error);
+  --color-terracotta-bg: var(--color-peach);
+  --color-light-green: var(--color-primary-soft);
+
+  /* Boundaries and separators. */
+  --color-border: #C9B3A4;
+  --color-control-border: #7A6358;
+  --color-overlay: rgba(48, 35, 30, 0.4);
 
   /* ---------- Radius ---------- */
   --radius-card: 28px;
   --radius-input: 20px;
   --radius-pill: 9999px;
   --radius-tile: 24px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
 
-  /* ---------- Clay shadows (tinted, not grey) ---------- */
+  /* ---------- Clay shadows (warm, not grey) ---------- */
   --clay-shadow:
-    12px 14px 28px rgba(60, 90, 70, 0.2),
-    -8px -8px 20px rgba(255, 255, 255, 0.9),
-    inset 4px 4px 8px rgba(255, 255, 255, 0.7),
-    inset -6px -6px 12px rgba(60, 90, 70, 0.14);
+    10px 12px 24px rgba(116, 69, 43, 0.16),
+    -8px -8px 18px rgba(255, 255, 255, 0.9),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.65),
+    inset -5px -5px 10px rgba(116, 69, 43, 0.07);
+  --clay-shadow-soft:
+    6px 8px 18px rgba(116, 69, 43, 0.12),
+    -5px -5px 12px rgba(255, 255, 255, 0.85);
   --clay-shadow-inset:
-    inset 4px 4px 8px rgba(255, 255, 255, 0.7),
-    inset -6px -6px 12px rgba(60, 90, 70, 0.14);
+    inset 5px 5px 10px rgba(116, 69, 43, 0.1),
+    inset -5px -5px 10px rgba(255, 255, 255, 0.9);
   --clay-shadow-green:
-    12px 14px 28px rgba(46, 110, 70, 0.28),
-    -8px -8px 20px rgba(255, 255, 255, 0.9),
-    inset 0 4px 8px rgba(255, 255, 255, 0.4),
-    inset 0 -6px 10px rgba(0, 70, 35, 0.25);
+    10px 12px 22px rgba(122, 52, 24, 0.24),
+    -6px -6px 16px rgba(255, 255, 255, 0.88),
+    inset 0 3px 6px rgba(255, 255, 255, 0.28),
+    inset 0 -5px 8px rgba(80, 28, 10, 0.18);
   --clay-shadow-green-inset:
-    inset 0 4px 8px rgba(255, 255, 255, 0.4),
-    inset 0 -6px 10px rgba(0, 70, 35, 0.25);
+    inset 0 3px 6px rgba(255, 255, 255, 0.28),
+    inset 0 -5px 8px rgba(80, 28, 10, 0.18);
 
-  /* ---------- Focus ring (older users) ---------- */
-  --focus-ring: 0 0 0 3px var(--color-forest), 0 0 0 5px var(--color-white);
+  /* ---------- Focus ring ---------- */
+  --focus-ring-color: var(--color-focus);
 
   /* ---------- Motion ---------- */
-  --duration-control: 220ms;
-  --spring-reveal: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-control: 200ms;
+  --ease-soft: ease-out;
 
   /* ---------- Typography (accessible sizes) ---------- */
-  --font-display: 'Poppins', sans-serif;
-  --font-body: 'Poppins', sans-serif;
-  --text-body: 17px;        /* min body text */
-  --text-helper: 15px;      /* min helper text */
-  --text-button: 18px;      /* min button text */
-  --text-label: 18px;       /* tile labels */
-  --text-heading: clamp(1.5rem, 6vw, 2rem);
+  --font-display: 'Lexend', 'Atkinson Hyperlegible', 'Nunito Sans', system-ui, sans-serif;
+  --font-body: 'Lexend', 'Atkinson Hyperlegible', 'Nunito Sans', system-ui, sans-serif;
+  --text-body: 1.125rem;
+  --text-helper: 1rem;
+  --text-button: 1.125rem;
+  --text-label: 1.125rem;
+  --text-heading: clamp(1.625rem, 4vw, 2.5rem);
 
   /* ---------- Layout ---------- */
   --max-width: 720px;
@@ -70,51 +94,64 @@
   /* ---------- Tailwind-mapped CSS variables ---------- */
   --background: var(--color-bg);
   --secondary-background: var(--color-surface);
-  --foreground: var(--color-ink);
-  --main: var(--color-forest);
+  --foreground: var(--color-text);
+  --main: var(--color-primary);
   --main-foreground: #ffffff;
-  --border: transparent;
-  --ring: var(--color-forest);
-  --overlay: rgba(60, 90, 70, 0.35);
+  --border: var(--color-control-border);
+  --ring: var(--color-focus);
   --shadow: var(--clay-shadow);
-  --shadow-soft: var(--clay-shadow);
+  --shadow-soft: var(--clay-shadow-soft);
   --shadow-card: var(--clay-shadow);
-  --chart-1: var(--color-forest);
-  --chart-2: var(--color-sage);
-  --chart-3: var(--color-terracotta);
-  --chart-4: var(--color-bg);
-  --chart-5: var(--color-muted);
+  --chart-1: var(--color-primary);
+  --chart-2: var(--color-orange);
+  --chart-3: var(--color-mint);
+  --chart-4: var(--color-lavender);
+  --chart-5: var(--color-peach);
 }
 
-@import 'tailwindcss';
-
 @layer base {
-  html { scrollbar-gutter: stable; }
+  html {
+    scrollbar-gutter: stable;
+  }
   body {
     margin: 0;
     min-width: 0;
     font-family: var(--font-body);
     font-size: var(--text-body);
     line-height: 1.6;
-    color: var(--color-body);
-    background: var(--background);
+    font-weight: 500;
+    color: var(--color-secondary);
+    background: var(--color-bg);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.01em;
-    color: var(--color-ink);
+    color: var(--color-text);
   }
-  :focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-    border-radius: var(--radius-input);
+  strong,
+  b {
+    font-weight: 700;
   }
-  button, input, select, textarea { font: inherit; }
-  img, video { max-width: 100%; display: block; }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  img,
+  video {
+    max-width: 100%;
+    display: block;
+  }
 }
 
 @layer utilities {
@@ -122,69 +159,94 @@
   .radius-input { border-radius: var(--radius-input); }
   .radius-pill { border-radius: var(--radius-pill); }
   .radius-tile { border-radius: var(--radius-tile); }
+  .radius-lg { border-radius: var(--radius-lg); }
+  .radius-xl { border-radius: var(--radius-xl); }
   .clay-shadow { box-shadow: var(--clay-shadow); }
+  .clay-shadow-soft { box-shadow: var(--clay-shadow-soft); }
   .clay-shadow-inset { box-shadow: var(--clay-shadow-inset); }
   .clay-shadow-green { box-shadow: var(--clay-shadow-green); }
   .clay-shadow-green-inset { box-shadow: var(--clay-shadow-green-inset); }
-  .text-ink { color: var(--color-ink); }
-  .text-body { color: var(--color-body); }
-  .text-muted { color: var(--color-muted); }
-  .text-forest { color: var(--color-forest); }
-  .text-accent { color: var(--color-accent); }
-  .bg-forest { background-color: var(--color-forest); }
+  .shadow-card { box-shadow: var(--clay-shadow); }
+  .shadow-soft { box-shadow: var(--clay-shadow-soft); }
+  .text-ink { color: var(--color-text); }
+  .text-body { color: var(--color-secondary); }
+  .text-muted { color: var(--color-secondary); }
+  .text-forest { color: var(--color-primary); }
+  .text-primary { color: var(--color-primary); }
+  .text-accent { color: var(--color-orange); }
+  .text-success { color: var(--color-success); }
+  .text-error { color: var(--color-error); }
+  .text-mint { color: var(--color-mint); }
+  .text-lavender { color: var(--color-lavender); }
+  .text-peach { color: var(--color-peach); }
+  .bg-forest { background-color: var(--color-primary); }
+  .bg-forest-hover { background-color: var(--color-primary-hover); }
+  .bg-primary { background-color: var(--color-primary); }
   .bg-surface { background-color: var(--color-surface); }
-  .bg-sage { background-color: var(--color-sage); }
-  .bg-accent { background-color: var(--color-accent); }
-  .bg-terracotta-bg { background-color: var(--color-terracotta-bg); }
-  .border-none { border: none; }
+  .bg-card { background-color: var(--color-surface); }
+  .bg-sage-bg { background-color: var(--color-bg); }
+  .bg-accent { background-color: var(--color-orange); }
+  .bg-mint { background-color: var(--color-mint); }
+  .bg-lavender { background-color: var(--color-lavender); }
+  .bg-peach { background-color: var(--color-peach); }
+  .bg-terracotta-bg { background-color: var(--color-peach); }
+  .bg-light-green { background-color: var(--color-primary-soft); }
+  .border-forest { border-color: var(--color-primary); }
+  .border-primary { border-color: var(--color-primary); }
+  .text-\[10px\],
+  .text-\[11px\],
+  .text-\[13px\] { font-size: var(--text-helper); }
   .text-size-body { font-size: var(--text-body); }
   .text-size-helper { font-size: var(--text-helper); }
   .text-size-button { font-size: var(--text-button); }
   .text-size-label { font-size: var(--text-label); }
 }
 
-/* ---------- Clay animations ---------- */
-@keyframes clay-pulse {
-  0% { transform: scale(1); box-shadow: var(--clay-shadow-green); }
-  50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(46, 110, 70, 0.35), var(--clay-shadow-green); }
-  100% { transform: scale(1); box-shadow: var(--clay-shadow-green); }
+/* ---------- Calm clay motion ---------- */
+@keyframes clay-settle {
+  from { opacity: 0.85; }
+  to { opacity: 1; }
 }
 @keyframes clay-reveal {
-  from { clip-path: inset(0 0 100% 0); opacity: 0; }
-  to { clip-path: inset(0); opacity: 1; }
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes clay-slide {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes clay-tile-select {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.06); }
-  100% { transform: scale(1); }
+  from { opacity: 0.85; }
+  to { opacity: 1; }
 }
 
 .clay-pulse-once {
-  animation: clay-pulse 300ms var(--ease-soft);
+  animation: clay-settle 200ms ease-out;
 }
 .clay-reveal {
-  animation: clay-reveal 500ms var(--spring-reveal) forwards;
+  animation: clay-reveal 200ms ease-out forwards;
 }
-.clay-reveal-delay-1 { animation-delay: 80ms; }
-.clay-reveal-delay-2 { animation-delay: 160ms; }
-.clay-reveal-delay-3 { animation-delay: 240ms; }
+.clay-reveal-delay-1 { animation-delay: 60ms; }
+.clay-reveal-delay-2 { animation-delay: 120ms; }
+.clay-reveal-delay-3 { animation-delay: 180ms; }
 .clay-tile-selected {
-  animation: clay-tile-select 350ms var(--spring-reveal);
+  animation: clay-tile-select 200ms ease-out;
 }
 
-/* Reduce motion */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .clay-pulse-once { animation: none; }
-  .clay-reveal { animation: none; clip-path: inset(0); opacity: 1; }
-  .clay-tile-selected { animation: none; }
+  .clay-pulse-once,
+  .clay-reveal,
+  .clay-tile-selected {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
 }
