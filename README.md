@@ -130,7 +130,7 @@ No separately configured CloudFront distribution, EC2 instance, database, or cus
 
 ## Developer 1 — Frontend & UI/UX
 
-**Owner:** TBD  
+**Owner:** [MAXxDEVIL](https://github.com/MAXxDEVIL)  
 **Directories:** `frontend/`
 
 - [x] Initialize React + Vite + TypeScript project and styling. (rebuilt: tokens.css, Poppins, clean palette)
@@ -150,7 +150,7 @@ No separately configured CloudFront distribution, EC2 instance, database, or cus
 
 ## Developer 2 — Backend & AWS Cloud Infrastructure
 
-**Owner:** TBD  
+**Owner:** [blezecon](https://github.com/blezecon)
 **Directories:** `backend/`, `infrastructure/`
 
 - [x] Select an AWS region with required Lambda and ECR support. Bedrock access remains Developer 3's check.
@@ -176,7 +176,7 @@ No separately configured CloudFront distribution, EC2 instance, database, or cus
 
 ## Developer 3 — AI & Multimodal Processing
 
-**Owner:** TBD  
+**Owner:** [NoE114](https://github.com/NoE114)
 **Directories:** `ai/`
 
 - [x] Set up Strands Agents SDK, Boto3, and Pydantic dependencies.
