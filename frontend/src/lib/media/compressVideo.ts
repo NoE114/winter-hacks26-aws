@@ -132,7 +132,7 @@ export async function compressVideoFile(
     const duration = await input.computeDuration()
     if (duration > MAX_DURATION_SECONDS + 0.5) {
       throw new Error(
-        `Video is too long for CHOPFRAME (${Math.round(duration)}s). Maximum is ${MAX_DURATION_SECONDS / 60} minutes.`,
+        `Video is too long for Andaaz Se (${Math.round(duration)}s). Maximum is ${MAX_DURATION_SECONDS / 60} minutes.`,
       )
     }
 

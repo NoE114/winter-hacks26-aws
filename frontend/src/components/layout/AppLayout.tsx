@@ -18,8 +18,8 @@ function Navigation() {
   return (
     <header className="site-header">
       <div className="page-width header-content">
-        <Link className="wordmark" to="/" aria-label="CHOPFRAME home">
-          CHOP<span>FRAME</span>
+        <Link className="wordmark" to="/" aria-label="Andaaz Se home">
+          Andaaz<span>Se</span>
         </Link>
         <div
           className="navigation"
@@ -155,7 +155,7 @@ export default function AppLayout() {
       <footer className="site-footer">
         <div className="page-width footer-content">
           <Link to="/" className="footer-brand">
-            CHOPFRAME
+            Andaaz<span>Se</span>
           </Link>
           <p>From footage to flavour.</p>
         </div>
