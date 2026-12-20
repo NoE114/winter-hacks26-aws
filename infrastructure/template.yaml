@@ -101,8 +101,21 @@ Parameters:
     AllowedValues: ['true', 'false']
     Description: Enable the disabled-by-default mock recipe writer for integration tests only.
 
+  EnableAiRecipe:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Allow paid Nova Pro inference across APAC for successful transcriptions.
+
+Rules:
+  OneRecipeWriter:
+    Assertions:
+      - Assert: !Not [!And [!Equals [!Ref EnableMockRecipe, 'true'], !Equals [!Ref EnableAiRecipe, 'true']]]
+        AssertDescription: Choose only one recipe writer.
+
 Conditions:
   MockRecipeEnabled: !Equals [!Ref EnableMockRecipe, 'true']
+  AiRecipeEnabled: !Equals [!Ref EnableAiRecipe, 'true']
 
 Globals:
   Function:
@@ -721,6 +734,73 @@ Resources:
                 - !Sub 'arn:${AWS::Partition}:s3:::${ExistingBucketName}/recipes/*.json'
                 - !Sub 'arn:${AWS::Partition}:s3:::${ExistingBucketName}/status/*.json'
 
+  RecipeLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: AiRecipeEnabled
+    Properties:
+      RetentionInDays: 7
+
+  RecipeFunction:
+    Type: AWS::Serverless::Function
+    Condition: AiRecipeEnabled
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      CodeUri: ../
+      Runtime: python3.13
+      Handler: ai.handler.handler
+      MemorySize: 1024
+      Timeout: 420
+      LoggingConfig: {LogGroup: !Ref RecipeLogs, LogFormat: JSON}
+      Environment:
+        Variables:
+          VIDEO_BUCKET: !Ref ExistingBucketName
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt GuestJobs.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ['job#*']
+            - Effect: Allow
+              Action: dynamodb:DeleteItem
+              Resource: !GetAtt GuestJobs.Arn
+              Condition:
+                ForAllValues:StringLike:
+                  dynamodb:LeadingKeys: ['lock#*']
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource:
+                - !Sub 'arn:${AWS::Partition}:s3:::${ExistingBucketName}/uploads/*'
+                - !Sub 'arn:${AWS::Partition}:s3:::${ExistingBucketName}/transcripts/*.json'
+                - !Sub 'arn:${AWS::Partition}:s3:::${ExistingBucketName}/recipes/*.json'
+            - Effect: Allow
+              Action: s3:PutObject
+              Resource:
+                - !Sub 'arn:${AWS::Partition}:s3:::${ExistingBucketName}/analysis/*.json'
+                - !Sub 'arn:${AWS::Partition}:s3:::${ExistingBucketName}/recipes/*.json'
+                - !Sub 'arn:${AWS::Partition}:s3:::${ExistingBucketName}/status/*.json'
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/apac.amazon.nova-pro-v1:0'
+                - arn:aws:bedrock:ap-south-1::foundation-model/amazon.nova-pro-v1:0
+                - arn:aws:bedrock:ap-southeast-1::foundation-model/amazon.nova-pro-v1:0
+                - arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.nova-pro-v1:0
+                - arn:aws:bedrock:ap-northeast-1::foundation-model/amazon.nova-pro-v1:0
+                - arn:aws:bedrock:ap-northeast-2::foundation-model/amazon.nova-pro-v1:0
+                - arn:aws:bedrock:ap-northeast-3::foundation-model/amazon.nova-pro-v1:0
+
+  RecipePermission:
+    Type: AWS::Lambda::Permission
+    Condition: AiRecipeEnabled
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !GetAtt RecipeFunction.Arn
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt TranscriptionSucceededRule.Arn
+
   MockRecipePermission:
     Type: AWS::Lambda::Permission
     Properties:
@@ -734,7 +814,7 @@ Resources:
     Metadata:
       com.aws.cloudformation.Context: {why: Hand successful transcriptions to Phase 6, must: [Stay disabled until explicitly enabled]}
     Properties:
-      State: !If [MockRecipeEnabled, ENABLED, DISABLED]
+      State: !If [AiRecipeEnabled, ENABLED, !If [MockRecipeEnabled, ENABLED, DISABLED]]
       EventPattern:
         source: [aws.states]
         detail-type: [Step Functions Execution Status Change]
@@ -742,8 +822,8 @@ Resources:
           stateMachineArn: [!Ref TranscriptionWorkflow]
           status: [SUCCEEDED]
       Targets:
-        - Id: MockRecipe
-          Arn: !GetAtt MockRecipeFunction.Arn
+        - Id: !If [AiRecipeEnabled, AiRecipe, MockRecipe]
+          Arn: !If [AiRecipeEnabled, !GetAtt RecipeFunction.Arn, !GetAtt MockRecipeFunction.Arn]
 
 Outputs:
   WorkflowArn:

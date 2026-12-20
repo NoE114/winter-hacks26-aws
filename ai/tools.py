@@ -12,7 +12,7 @@ Handles:
 import json
 import logging
 import os
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import boto3
 from botocore.exceptions import ClientError
@@ -26,22 +26,23 @@ def _s3_client():
 
 def get_s3_object(bucket: str, key: str) -> bytes:
     """Retrieve raw bytes of an S3 object. Raises ClientError on failure."""
-    return _s3_client().get_object(Bucket=bucket, Key=key)["Body"].read()
+    with _s3_client().get_object(Bucket=bucket, Key=key)["Body"] as body:
+        return body.read()
 
 
-def get_transcript(bucket: str, job_id: str) -> Dict[str, Any]:
+def get_transcript(bucket: str, job_id: str) -> dict[str, Any]:
     """Fetch and parse the transcript JSON for a job from `transcripts/{job_id}.json`."""
     key = f"transcripts/{job_id}.json"
     raw = get_s3_object(bucket, key)
     return json.loads(raw)
 
 
-def get_video(bucket: str, job_id: str) -> Tuple[bytes, str]:
+def get_video(bucket: str, job_id: str) -> tuple[bytes, str]:
     """Fetch the source video bytes from `uploads/{job_id}.mp4` or `.webm`.
 
     Returns (bytes, extension). Raises ClientError if neither exists.
     """
-    last_error: Optional[Exception] = None
+    last_error: Exception | None = None
     for ext in ("mp4", "webm"):
         key = f"uploads/{job_id}.{ext}"
         try:
@@ -56,7 +57,7 @@ def get_video(bucket: str, job_id: str) -> Tuple[bytes, str]:
     )
 
 
-def parse_transcribe_words(transcript: Dict[str, Any]) -> List[Dict[str, Any]]:
+def parse_transcribe_words(transcript: dict[str, Any]) -> list[dict[str, Any]]:
     """Parse word-level timestamps from a Transcribe-compatible transcript.
 
     Supports the merged transcript written by backend/api/workflow.py:
@@ -68,7 +69,7 @@ def parse_transcribe_words(transcript: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     Returns a list of dicts: {word, start_seconds, end_seconds, confidence}.
     """
-    words: List[Dict[str, Any]] = []
+    words: list[dict[str, Any]] = []
 
     if "segments" in transcript:
         for segment in transcript["segments"]:
@@ -107,7 +108,7 @@ def parse_transcribe_words(transcript: Dict[str, Any]) -> List[Dict[str, Any]]:
     return words
 
 
-def get_full_transcript(transcript: Dict[str, Any]) -> str:
+def get_full_transcript(transcript: dict[str, Any]) -> str:
     """Return the full plain-text transcript string."""
     if "results" in transcript:
         transcripts = transcript["results"].get("transcripts", [])
@@ -129,13 +130,13 @@ def s3_object_exists(bucket: str, key: str) -> bool:
         raise
 
 
-def put_s3_json(bucket: str, key: str, payload: Dict[str, Any], *, if_none_match: bool = False) -> None:
+def put_s3_json(bucket: str, key: str, payload: dict[str, Any], *, if_none_match: bool = False) -> None:
     """Upload a JSON-serializable payload to S3.
 
     When if_none_match is true, uses IfNoneMatch="*" so a retry never
     overwrites an already-written artifact (idempotent duplicate guard).
     """
-    kwargs: Dict[str, Any] = {
+    kwargs: dict[str, Any] = {
         "Bucket": bucket,
         "Key": key,
         "Body": json.dumps(payload, default=str).encode("utf-8"),

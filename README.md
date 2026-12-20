@@ -112,7 +112,7 @@ flowchart TD
     class L3,AG,BR planned
 ```
 
-Solid nodes are in the deployed stack. Dashed orange nodes are new local code, not deployed by default. Dotted purple nodes are planned Developer 3 work. No Bedrock call, frame extraction, or visual analysis exists in this repository.
+Solid nodes are in the deployed stack. Dashed orange nodes are new local code, not deployed by default. Dotted purple nodes are Developer 3 AI code (deploy-gated by `EnableAiRecipe=false`; live Bedrock call needs approval/access).
 
 Guest flow: browser generates UUID v4 and sends `POST /upload` with upload metadata. API validates request, reads source IP from API Gateway request context, hashes IP with a Secrets Manager key, reserves quota atomically in DynamoDB (3/IP/day, 3/browser/day, 50/global/day IST, 1 active browser job), writes pending status to S3, and returns a per-job bearer token plus presigned S3 PUT URL. Browser uploads directly to S3 with signed `Content-Type`, `Content-Length`, and `If-None-Match: *`. S3 `ObjectCreated:Put` triggers Dispatcher. Dispatcher claims the exact object and starts one Standard execution named `job_id`. PrepareMedia streams the video through PyAV, validates media, writes overlapping 16 kHz mono FLAC chunks, then Step Functions fans out bounded Inline Map chunk transcription. MergeTranscript shifts local word times to video time, splits overlap at each midpoint, removes duplicates, and writes one `transcripts/{job_id}.json`. Finalize moves the job to `processing/video_analysis` or releases the lease on failure. A disabled-by-default EventBridge rule can hand the Step Functions `SUCCEEDED` event to a mock recipe Lambda. Frontend polls status/recipe with `Authorization: Bearer <job_token>`.
 
@@ -165,7 +165,7 @@ No separately configured CloudFront distribution, EC2 instance, database, or cus
 - [x] Configure transcription settings (`small`, multilingual, `hi` default, CPU/int8, VAD, word timestamps) and write Transcribe-compatible transcript JSON to S3.
 - [x] Add a local real-Hindi-MP4 integration test, skipped unless `HINDI_MP4` is set.
 - [x] Configure EventBridge rules for completed and failed transcription jobs. Completed rule stays disabled by default.
-- [ ] Deploy the AI Lambda supplied by Developer 3 and configure permissions, memory, and timeout.
+- [x] Deploy-gated AI Lambda (D3 code) + IAM/memory/timeout wired in SAM; deploy/live Bedrock still needs approval/access.
 - [x] Handle failed jobs, duplicate events, retries, and status updates.
 - [x] Configure CloudWatch logs, structured stage metrics, alarms, and restricted demo APIs.
 - [x] Build/push the Lambda container image to ECR and safely replace the ZIP-based transcription Lambda.
@@ -492,7 +492,7 @@ Rollback: redeploy this stack with `EnableMockRecipe=false` to disable the mock 
 | --- | --- |
 | `403` on presigned PUT | URL expired or headers differ from `Content-Type`, `Content-Length`, `If-None-Match: *` |
 | `Active job` `429` | Browser lock survives until `deadline`; new finalizations cap it at 900 s |
-| `Recipe not ready` | Job is still `video_analysis`; only mock/D3 writes `recipes/{job_id}.json` |
+| `Recipe not ready` | Job is still `video_analysis`; only mock/D3 recipe writer writes `recipes/{job_id}.json` (both disabled by default) |
 | `failed` status | Read `failure_code` in DynamoDB; status JSON gives safe text only |
 | `TIMED_OUT` | `get-execution-history`, then check `stage_finished` durations and slow chunks |
 | `ModuleNotFoundError: backend` | Use `uv run python -m pytest -q`; `pytest.ini` sets `pythonpath = .` |

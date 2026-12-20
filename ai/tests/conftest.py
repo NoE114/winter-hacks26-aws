@@ -8,7 +8,6 @@ import boto3
 import pytest
 from moto import mock_aws
 
-
 JOB_ID = "00000000-0000-4000-8000-000000000000"
 ARN = "arn:aws:states:ap-south-1:123456789012:execution:test:" + JOB_ID
 EVENT = {

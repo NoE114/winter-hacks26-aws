@@ -1,12 +1,8 @@
 """Tests for transcript parsing and S3 retrieval tools."""
 
 import json
-from unittest.mock import MagicMock
 
-import boto3
-import pytest
-
-import ai.tools as tools
+from ai import tools
 
 
 class _FakeBody:

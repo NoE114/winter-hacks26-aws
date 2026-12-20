@@ -632,9 +632,6 @@ export default function UploadPage() {
             >
               <div className="tile-body">
                 <span className="tile-label">Upload file</span>
-                <span className="tile-helper">
-                  Choose a cooking video from your device
-                </span>
               </div>
               <Upload className="tile-icon" />
               <span className="tile-check">✓</span>
@@ -660,8 +657,8 @@ export default function UploadPage() {
             >
               <div className="tile-body">
                 <span className="tile-label">Record video</span>
-                <span className="tile-helper">
-                  Record straight from your camera
+                <span className="text-orange-400 font-light text-xs">
+                  Experiental
                 </span>
               </div>
               <Camera className="tile-icon" />
